@@ -583,7 +583,7 @@ export default function ReportPage({
           currency={bulkCurrency}
           payerId={bulkPayerId}
           payerOptions={owedBandOptions}
-          payerRequired={financeMode !== "band"}
+          payerRequired={false}
           exchangeRate={settings?.exchangeRate}
           busy={bulkPayBusy}
           onAmountChange={setBulkAmount}
@@ -591,11 +591,10 @@ export default function ReportPage({
           onPayerChange={setBulkPayerId}
           onClose={() => setBulkPayOpen(false)}
           onSubmit={async () => {
-            if (financeMode !== "band" && !bulkPayerId) return;
             const ok = await onBulkPay?.({
               amount: bulkAmount,
               currency: bulkCurrency,
-              bandId: financeMode === "band" ? activeBandId : bulkPayerId,
+              bandId: financeMode === "band" ? activeBandId : "",
             });
             if (ok) {
               setBulkPayOpen(false);

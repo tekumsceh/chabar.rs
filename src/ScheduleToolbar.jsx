@@ -24,6 +24,7 @@ export default function ScheduleToolbar({
   onDateSortChange,
   canManageBand = false,
   onManageBand,
+  onOpenAta,
 }) {
   const t = useT();
   const layoutOptions = [
@@ -34,6 +35,11 @@ export default function ScheduleToolbar({
   return (
     <div className="schedule-home-chrome">
       <div className="schedule-home-bar schedule-home-bar-tools-only">
+        {onOpenAta ? (
+          <button type="button" className="ata-home-link" onClick={() => onOpenAta?.()}>
+            {t("ata.open")}
+          </button>
+        ) : null}
         <div className="schedule-home-tools">
           {canManageBand ? (
             <button

@@ -8,7 +8,9 @@ import { joinUrlForToken, qrImageUrlForJoin } from "./joinLink.js";
 import FadeScroll from "./FadeScroll.jsx";
 import { GOOGLE_CALENDAR_SYNC } from "./featureFlags.js";
 import GoogleCalendarPanel from "./GoogleCalendarPanel.jsx";
-import { useT } from "./i18n/I18nProvider.jsx";
+import { useI18n, useT } from "./i18n/I18nProvider.jsx";
+import FieldSelect from "./FieldSelect.jsx";
+import { countryName, countryOptions } from "../shared/countries.js";
 
 const WEEKDAYS = ["P", "U", "S", "Č", "P", "S", "N"];
 const SIDE_RATIO = 0.88;
@@ -34,6 +36,7 @@ export default function BandPage({
   showToast,
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const { confirm } = useConfirm();
   const isAllBands = activeBandId === allBandsId || !activeBandId;
 
@@ -261,6 +264,32 @@ export default function BandPage({
   const canDelete = Boolean(permissions.canDelete) && !isAllBands;
   const isOwner = Boolean(permissions.isOwner) && !isAllBands;
   const isLead = Boolean(permissions.isLead) && !isAllBands;
+  const homeCountry = detail?.band?.countryCode || band?.countryCode || "";
+  const membershipRole = band?.memberRole || "";
+  const canSetHomeCountry =
+    !isAllBands &&
+    (isOwner || canAssignRoles || membershipRole === "owner" || membershipRole === "lead");
+
+  async function saveHomeCountry(code) {
+    if (!activeBandId || isAllBands || !canSetHomeCountry) return;
+    const next = String(code || "").trim().toUpperCase();
+    setBusy(true);
+    try {
+      await api(`/api/bands/${activeBandId}/country`, {
+        method: "PUT",
+        bandId: activeBandId,
+        body: { country: next },
+      });
+      setDetail((current) =>
+        current?.band ? { ...current, band: { ...current.band, countryCode: next } } : current,
+      );
+      await onBandsChanged?.();
+    } catch (error) {
+      showToast?.(error.message || t("band.homeCountryFailed"), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
   const members = detail?.members || [];
   const invites = detail?.invites || [];
   const bandColor = resolveBandColor(band, band?.id || activeBandId);
@@ -1178,7 +1207,28 @@ export default function BandPage({
               >
                 {isAllBands ? (
                   <p className="band-home-note">{t("band.selectForSettings")}</p>
-                ) : null}
+                ) : (
+                  <div className="band-home-country">
+                    <p className="band-home-note">{t("band.homeCountryHint")}</p>
+                    {canSetHomeCountry ? (
+                      <FieldSelect
+                        id="bandHomeCountry"
+                        label={t("band.homeCountry")}
+                        value={homeCountry}
+                        placeholder={t("common.choose")}
+                        options={countryOptions(locale)}
+                        disabled={busy}
+                        searchable
+                        portal
+                        onChange={saveHomeCountry}
+                      />
+                    ) : (
+                      <p className="band-home-note">
+                        {t("band.homeCountry")}: {homeCountry ? countryName(homeCountry, locale) : t("band.homeCountryUnset")}
+                      </p>
+                    )}
+                  </div>
+                )}
                 {isAllBands || !GOOGLE_CALENDAR_SYNC ? null : (
                   <GoogleCalendarPanel
                     mode="band"

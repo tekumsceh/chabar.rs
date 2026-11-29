@@ -2618,8 +2618,10 @@ td input[data-field="note"] {
 }
 
 .schedule-home-bar-tools-only {
+  align-items: center;
   display: flex;
-  justify-content: flex-end;
+  gap: 0.5rem;
+  justify-content: space-between;
 }
 
 .app-topbar-brand {
@@ -4568,6 +4570,23 @@ button.date-row-menu-item svg {
   gap: 0.2rem;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 0.35rem 0.4rem 0.48rem;
+}
+
+.schedule-event-card-ata {
+  flex-direction: row !important;
+  gap: 0.35rem;
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.raspored-ata-btn {
+  min-height: 1.85rem;
+  padding: 0.15rem 0.45rem;
+}
+
+.raspored-ata-btn svg {
+  height: 0.95rem;
+  width: 0.95rem;
 }
 
 .schedule-event-card-link {
@@ -12892,5 +12911,487 @@ body.tech-rider-is-dragging .tech-rider-drag-handle.is-draggable {
 
 .tech-rider-print-ask-actions .confirm-btn {
   width: auto;
+}
+
+.ata-home-link {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--brand, var(--md-primary)) !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  min-height: 0 !important;
+  padding: 0.35rem 0.15rem !important;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.ata-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.75rem clamp(0.65rem, 1.4vw, 1.25rem) 1rem;
+  width: 100%;
+}
+
+.ata-page .page-header {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+
+.ata-page .page-header-trail {
+  justify-content: flex-start;
+  margin-left: 0.15rem;
+}
+
+.ata-carnet-id {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ata-carnet-id input,
+.app-shell[data-theme="dark"] .ata-carnet-id input,
+html[data-theme="dark"] .ata-carnet-id input {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 650;
+  min-height: 1.85rem;
+  padding: 0.05rem 0.35rem !important;
+  width: auto;
+}
+
+.ata-carnet-id input:hover,
+.ata-carnet-id input:focus,
+.app-shell[data-theme="dark"] .ata-carnet-id input:hover,
+.app-shell[data-theme="dark"] .ata-carnet-id input:focus,
+html[data-theme="dark"] .ata-carnet-id input:hover,
+html[data-theme="dark"] .ata-carnet-id input:focus {
+  background: rgba(8, 6, 18, 0.65) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+}
+
+.ata-carnet-id-number {
+  font-variant-numeric: tabular-nums;
+  max-width: 18rem;
+}
+
+.ata-carnet-id-until {
+  width: 9.4rem !important;
+}
+
+.ata-body {
+  align-items: stretch;
+  display: flex;
+  flex: 1;
+  gap: 0.75rem;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ata-sheet-scroll {
+  flex: 0 1 auto;
+  max-height: 100%;
+  max-width: calc(100% - 19.25rem);
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  width: fit-content;
+}
+
+.app-shell[data-theme="dark"] .ata-sheet {
+  color-scheme: dark;
+}
+
+.ata-sheet {
+  --ata-cell: 3.25rem;
+  --ata-fill: var(--panel);
+  background: var(--ata-fill);
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 0.82rem;
+  min-width: calc(var(--ata-name, 24rem) + (5 * var(--ata-cell)));
+  table-layout: fixed;
+  width: calc(var(--ata-name, 24rem) + (5 * var(--ata-cell)));
+}
+
+.ata-control {
+  align-self: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  flex: 0 0 18.5rem;
+  overflow: visible;
+  padding: 0.65rem 0.75rem 0.75rem;
+}
+
+.ata-control-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 0.55rem;
+}
+
+.ata-control-sums {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.ata-control-sum {
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 3.25rem;
+  min-width: 3.25rem;
+  padding: 0.35rem 0.55rem;
+}
+
+.ata-control-sum span,
+.ata-control-sum strong {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ata-control-sum strong {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.15rem;
+}
+
+.ata-control-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0.7rem 0 0.2rem;
+}
+
+.ata-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.65rem;
+}
+
+.ata-profile span,
+.ata-profile strong {
+  font-size: 0.78rem;
+}
+
+.ata-profile select,
+.ata-vehicle-input {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  min-height: 2rem !important;
+  width: 100%;
+}
+
+.ata-profile select:hover,
+.ata-profile select:focus,
+.ata-vehicle-input:hover,
+.ata-vehicle-input:focus {
+  background: color-mix(in srgb, var(--ink) 8%, var(--panel)) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+
+.ata-vehicle {
+  position: relative;
+}
+
+.ata-vehicle-list {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  left: 0;
+  list-style: none;
+  margin: 0;
+  max-height: 11rem;
+  overflow: auto;
+  padding: 0;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 4;
+}
+
+.ata-vehicle-list button {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  justify-content: flex-start !important;
+  min-height: 2rem !important;
+  text-align: left;
+  width: 100%;
+}
+
+.ata-vehicle-list button.is-active,
+.ata-vehicle-list button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 10%, var(--panel)) !important;
+  color: var(--ink) !important;
+}
+
+.ata-control-list {
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  min-height: 1.2rem;
+}
+
+.ata-sheet col.ata-col-no,
+.ata-sheet col.ata-col-num,
+.ata-sheet col.ata-col-carry,
+.ata-sheet col.ata-col-sum {
+  width: var(--ata-cell);
+}
+
+.ata-sheet col.ata-col-name {
+  width: var(--ata-name, 24rem);
+}
+
+.ata-sheet th,
+.ata-sheet td {
+  background: var(--ata-fill) !important;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-sizing: border-box;
+  color: var(--ink);
+  height: var(--ata-cell);
+  overflow: hidden;
+  padding: 0 !important;
+  vertical-align: middle;
+}
+
+.ata-sheet tbody tr {
+  height: var(--ata-cell);
+}
+
+.ata-sheet thead th {
+  font-size: 0.68rem;
+  font-weight: 650;
+  height: auto;
+  line-height: 1.05;
+  overflow: hidden;
+  padding: 0.15rem 0 !important;
+  white-space: normal;
+  position: sticky;
+  text-align: center;
+  top: 0;
+  z-index: 1;
+}
+
+.ata-col-no,
+.ata-col-num,
+.ata-col-carry,
+.ata-col-sum,
+.ata-no,
+.ata-carry-cell {
+  max-width: var(--ata-cell);
+  min-width: var(--ata-cell);
+  width: var(--ata-cell);
+}
+
+.ata-col-name,
+.ata-name-cell {
+  text-align: left;
+  width: var(--ata-name, 24rem);
+}
+
+.ata-col-sum span,
+.ata-col-sum strong {
+  display: block;
+  font-weight: 650;
+}
+
+.ata-col-sum strong {
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.12rem;
+}
+
+.ata-no {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: center;
+}
+
+.ata-cell,
+.app-shell[data-theme="dark"] .ata-cell,
+.app-shell[data-theme="light"] .ata-cell {
+  appearance: none;
+  background: var(--ata-fill) !important;
+  background-color: var(--ata-fill) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  display: block;
+  font-size: 0.78rem !important;
+  font-weight: 500;
+  height: 100% !important;
+  line-height: var(--ata-cell) !important;
+  margin: 0;
+  max-height: 100%;
+  max-width: 100%;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 0.35rem !important;
+  text-align: center;
+  width: 100%;
+  -webkit-text-fill-color: var(--ink);
+}
+
+.ata-name-cell .ata-cell {
+  padding-left: 0.45rem !important;
+  text-align: left;
+}
+
+.ata-cell-num {
+  font-variant-numeric: tabular-nums;
+  padding: 0 !important;
+}
+
+.ata-sheet input.ata-cell:hover,
+.ata-sheet input.ata-cell:focus,
+.ata-sheet input.ata-cell:focus-visible {
+  background: color-mix(in srgb, var(--ink) 8%, var(--ata-fill)) !important;
+  background-color: color-mix(in srgb, var(--ink) 8%, var(--ata-fill)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  caret-color: var(--ink);
+  color: var(--ink) !important;
+  outline: none;
+  -webkit-text-fill-color: var(--ink);
+}
+
+.ata-carry-cell {
+  padding: 0 !important;
+  text-align: center;
+}
+
+.ata-diode,
+.app-shell[data-theme="dark"] .ata-diode,
+.app-shell[data-theme="light"] .ata-diode {
+  appearance: none;
+  background: linear-gradient(180deg, #4a4a4a 0%, #1a1a1a 22%, #0b0b0b 100%) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 #050505,
+    0 1px 0 rgba(0, 0, 0, 0.45) !important;
+  display: block;
+  height: 100% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0.28rem !important;
+  position: relative;
+  transform: none !important;
+  width: 100% !important;
+}
+
+.ata-diode::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.12) 26%, transparent 48%),
+    linear-gradient(180deg, #ff9b94 0%, #e23d3d 40%, #9a1616 100%);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.32),
+    0 2px 0 rgba(0, 0, 0, 0.38);
+  content: "";
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.ata-diode.is-on::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 26%, transparent 48%),
+    linear-gradient(180deg, #93f2a4 0%, #2eae54 40%, #0d682b 100%);
+}
+
+.ata-diode:hover:not(:disabled),
+.ata-diode.is-off:hover:not(:disabled),
+.ata-diode.is-on:hover:not(:disabled) {
+  background: linear-gradient(180deg, #555 0%, #1e1e1e 22%, #101010 100%) !important;
+  border: 0 !important;
+  color: transparent !important;
+  transform: none !important;
+}
+
+.ata-diode:hover:not(:disabled)::after {
+  filter: brightness(1.06);
+}
+
+.ata-diode:active:not(:disabled) {
+  transform: none !important;
+}
+
+.ata-diode:active:not(:disabled)::after {
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(1px);
+}
+
+.ata-add-row {
+  align-self: flex-start;
+  margin-top: 0.7rem;
+}
+
+.ata-setup {
+  align-self: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.8rem 0.9rem;
+  max-width: 22rem;
+  padding: 0.85rem 0.9rem 1rem;
+}
+
+.ata-setup p {
+  margin: 0;
+}
+
+.ata-cover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+}
+
+.ata-cover-field input {
+  background: var(--panel) !important;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  min-height: 2.2rem;
+  padding: 0.3rem 0.45rem;
+}
+
+.band-home-country {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
 }
 

@@ -24,7 +24,7 @@ import {
   findScheduleDuplicates,
   hasScheduleDuplicates,
 } from "./scheduleConflicts.js";
-import { MoneyIcon } from "./appIcons.jsx";
+import { AtaIcon, MoneyIcon } from "./appIcons.jsx";
 import { QUICK_CREATE_CITIES } from "./quickCreateCities.js";
 import { ownerBandLimit } from "../shared/bandLimits.js";
 
@@ -37,6 +37,12 @@ const emptyForm = {
 };
 
 const SCHEDULE_LAYOUT_KEY = "chabar.scheduleLayout";
+
+function dateNeedsAta(row, band) {
+  const dateCountry = String(row.country || "").trim().toUpperCase();
+  const home = String(band?.countryCode || row.bandCountry || "").trim().toUpperCase();
+  return Boolean(dateCountry && home && dateCountry !== home);
+}
 
 function readScheduleLayout() {
   try {
@@ -71,6 +77,8 @@ export default function SchedulePage({
   searchQuery = "",
   canManageBand = false,
   onManageBand,
+  onOpenAta,
+  onDateBand,
 }) {
   const t = useT();
   const { confirm } = useConfirm();
@@ -163,6 +171,10 @@ export default function SchedulePage({
   const selectedBand = selectedEvent
     ? bandsById.get(selectedEvent.bandId) || null
     : null;
+
+  useEffect(() => {
+    if (selectedEvent?.bandId) onDateBand?.(selectedEvent.bandId);
+  }, [selectedEvent?.bandId, onDateBand]);
 
   const isDirty =
     form.bandId !== initialForm.bandId ||
@@ -376,6 +388,7 @@ export default function SchedulePage({
         onDateSortChange={setDateSort}
         canManageBand={canManageBand}
         onManageBand={onManageBand}
+        onOpenAta={onOpenAta}
       />
 
       <FadeScroll
@@ -401,6 +414,9 @@ export default function SchedulePage({
                   isNext={row.id === nextId}
                   canSeeFinance={scheduleCanSeeFinance(band)}
                   onOpen={openEvent}
+                  onOpenAta={
+                    dateNeedsAta(row, band) ? () => onOpenAta?.(row.bandId) : null
+                  }
                   actions={
                     <DateRowMenu
                       locked={Boolean(row.done)}
@@ -451,6 +467,19 @@ export default function SchedulePage({
                   </div>
                 </button>
                 <div className="raspored-actions">
+                  {dateNeedsAta(row, band) ? (
+                    <button
+                      type="button"
+                      className="raspored-ata-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onOpenAta?.(row.bandId);
+                      }}
+                    >
+                      <AtaIcon />
+                      {t("ata.open")}
+                    </button>
+                  ) : null}
                   <span
                     className={`raspored-fee-mark ${feeMarked ? "is-set" : "is-unset"}`}
                     aria-label={feeMarked ? t("schedule.feeSet") : t("schedule.feeUnset")}

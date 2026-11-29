@@ -26,6 +26,7 @@ import PullToRefresh from "./PullToRefresh.jsx";
 const BandPage = lazy(() => import("./BandPage.jsx"));
 const ReportPage = lazy(() => import("./ReportPage.jsx"));
 const SettingsPage = lazy(() => import("./SettingsPage.jsx"));
+const AtaCarnetPage = lazy(() => import("./AtaCarnetPage.jsx"));
 
 const NAV_ITEMS = [
   { id: "schedule", labelKey: "nav.schedule", icon: ScheduleNavIcon },
@@ -34,7 +35,7 @@ const NAV_ITEMS = [
   { id: "profile", labelKey: "nav.profile", icon: ProfileNavIcon },
 ];
 
-const MAIN_PAGE_IDS = new Set(["schedule", "band", "report", "settings"]);
+const MAIN_PAGE_IDS = new Set(["schedule", "band", "report", "settings", "ata"]);
 const DEFAULT_PAGE = "schedule";
 
 function normalizePage(page) {
@@ -89,6 +90,7 @@ export default function App() {
   const [page, setPageState] = useState(DEFAULT_PAGE);
   const [mountedPages, setMountedPages] = useState(() => new Set([DEFAULT_PAGE]));
   const [scheduleFocusEventId, setScheduleFocusEventId] = useState(null);
+  const [dateBandId, setDateBandId] = useState("");
   const [reportFocusEventId, setReportFocusEventId] = useState(null);
   const [reportFocusTab, setReportFocusTab] = useState(null);
   /** Bumped when user chooses Raspored — closes open event detail (with dirty save prompt). */
@@ -1070,8 +1072,8 @@ export default function App() {
       band.kind === "group" &&
       (band.memberRole === "owner" || band.memberRole === "lead") &&
       activeBandId !== ALL_BANDS_ID;
-    const payerBandId = useBandBooks ? activeBandId : String(bandId || "");
-    if (!payerBandId || payerBandId === ALL_BANDS_ID) {
+    const payerBandId = useBandBooks ? activeBandId : "";
+    if (useBandBooks && (!payerBandId || payerBandId === ALL_BANDS_ID)) {
       showToast(t("report.bulkPayBandRequired"), "error");
       return;
     }
@@ -1085,7 +1087,7 @@ export default function App() {
           amount: parsed,
           currency: currency === "RSD" ? "RSD" : "EUR",
           financeMode: useBandBooks ? "band" : "member",
-          bandId: payerBandId,
+          ...(useBandBooks ? { bandId: payerBandId } : {}),
         },
       });
       await afterFinancePayment(result);
@@ -1161,7 +1163,8 @@ export default function App() {
   const showBand = activePage === "band";
   const showReport = activePage === "report";
   const showSettings = activePage === "settings";
-  const forceSchedule = !showSchedule && !showBand && !showReport && !showSettings;
+  const showAta = activePage === "ata";
+  const forceSchedule = !showSchedule && !showBand && !showReport && !showSettings && !showAta;
   const ownedGroupBands = profile?.ownedGroupBands ?? 0;
   const ownerLimit = profile?.ownerLimit ?? ownerBandLimit(0);
   const canCreateBand = ownedGroupBands < ownerLimit;
@@ -1212,6 +1215,13 @@ export default function App() {
           loading={loading}
           canManageBand={canManageActiveBand}
           onManageBand={() => openBandPage(activeBandId)}
+          onOpenAta={(bandId) => {
+            if (typeof bandId === "string" && bandId) setDateBandId(bandId);
+            setProfileHubOpen(false);
+            setAddMenuOpen(false);
+            setPage("ata");
+          }}
+          onDateBand={setDateBandId}
         />
       </div>
 
@@ -1272,6 +1282,19 @@ export default function App() {
           payingLineKey={payingLineKey}
           bulkPayBusy={bulkPayBusy}
         />
+        </Suspense>
+      </div>
+      ) : null}
+
+      {mountedPages.has("ata") ? (
+      <div className={`app-page ${showAta ? "is-active" : ""}`} hidden={!showAta}>
+        <Suspense fallback={<RasporedSkeleton rows={8} />}>
+          <AtaCarnetPage
+            onBack={goToSchedule}
+            bandId={activeBandId === ALL_BANDS_ID ? dateBandId : activeBandId}
+            bands={bands}
+            bandLocked={activeBandId !== ALL_BANDS_ID}
+          />
         </Suspense>
       </div>
       ) : null}

@@ -15,6 +15,7 @@ import {
   normalizeInvitePreference,
   ownerBandLimit,
 } from "../shared/bandLimits.js";
+import { isCountryCode } from "../shared/countries.js";
 import { isBandLead } from "../shared/roles.js";
 import { notifyBandEvent, actorLabel } from "./notifications.js";
 import { snapshotBandMember, writeAudit } from "./audit.js";
@@ -316,12 +317,29 @@ export async function createBand(req, res, next) {
   }
 }
 
+/** Home country for the band. Dates outside it show the ATA carnet on the schedule strip. */
+export async function setBandCountry(req, res, next) {
+  try {
+    const code = String(req.body?.country || "").trim().toUpperCase();
+    if (code && !isCountryCode(code)) {
+      return res.status(400).json({ error: "Invalid country" });
+    }
+    await query(`UPDATE bands SET country_code = :code WHERE id = :bandId`, {
+      bandId: req.params.id,
+      code,
+    });
+    res.json({ countryCode: code });
+  } catch (error) {
+    next(error);
+  }
+}
+
 /** Band home: meta, members, events for calendar. */
 export async function getBandHome(req, res, next) {
   try {
     const bandId = req.params.id;
     const bandResult = await query(
-      `SELECT id, name, kind, color FROM bands WHERE id = :bandId LIMIT 1`,
+      `SELECT id, name, kind, color, country_code FROM bands WHERE id = :bandId LIMIT 1`,
       { bandId },
     );
     if (!bandResult.rows[0]) {
@@ -377,6 +395,7 @@ export async function getBandHome(req, res, next) {
         name: band.name,
         kind: band.kind,
         color: band.color,
+        countryCode: band.country_code || "",
         memberRole: req.memberRole,
       },
       members: membersResult.rows.map((row) => ({

@@ -356,7 +356,7 @@ export async function syncMissingProfilesFromAuth() {
 
 export async function getMemberships(userId) {
   const result = await query(
-    `SELECT b.id, b.name, b.kind, b.color, bm.member_role
+    `SELECT b.id, b.name, b.kind, b.color, b.country_code, bm.member_role
      FROM band_members bm
      JOIN bands b ON b.id = bm.band_id
      WHERE bm.user_id = :userId
@@ -369,6 +369,7 @@ export async function getMemberships(userId) {
       name: row.name,
       kind: row.kind,
       color: row.color || pickBandColor(row.id),
+      countryCode: row.country_code || "",
       memberRole: row.member_role,
     })),
   );

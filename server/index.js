@@ -25,6 +25,7 @@ import {
   declineInvite,
   deleteBand,
   getBandHome,
+  setBandCountry,
   getInviteLink,
   getJoinPreview,
   listNotificationsForUser,
@@ -624,6 +625,14 @@ app.delete(
 
 app.post("/api/bands", requireAuth, createBand);
 app.get("/api/bands/:id", requireAuth, bandIdFromParams, requireBandMember, getBandHome);
+app.put(
+  "/api/bands/:id/country",
+  requireAuth,
+  bandIdFromParams,
+  requireBandMember,
+  requireBandAdmin,
+  setBandCountry,
+);
 app.delete("/api/bands/:id", requireAuth, bandIdFromParams, requireBandMember, deleteBand);
 app.post("/api/bands/:id/transfer", requireAuth, bandIdFromParams, requireBandMember, transferBandOwnership);
 app.get(
@@ -4096,25 +4105,12 @@ app.post("/api/finance/bulk-pay", requireAuth, async (req, res, next) => {
       bandId = scopedBandId;
       [events, payments] = await loadFinanceLedger(req, financeMode, bandId);
     } else {
-      if (!scopedBandId) {
-        return res.status(400).json({
-          error: "Invalid band",
-          detail: "Izaberi bend koji uplaćuje.",
-        });
-      }
-      const membership = await query(
-        `SELECT 1 AS ok FROM band_members WHERE band_id = :bandId AND user_id = :userId LIMIT 1`,
-        { bandId: scopedBandId, userId: req.user.id },
-      );
-      if (!membership.rows[0]) {
-        return res.status(403).json({ error: "Forbidden", detail: "Nisi član tog benda." });
-      }
+      // One pile for the member. A band label must not keep the money off older dates of another band.
+      bandId = await getPersonalBandId(req.user.id);
       [events, payments] = await Promise.all([
         getMyFinanceEvents(req.user.id),
         getMyPayments(req.user.id),
       ]);
-      events = events.filter((row) => String(row.bandId) === String(scopedBandId));
-      bandId = scopedBandId;
     }
 
     if (!bandId) {

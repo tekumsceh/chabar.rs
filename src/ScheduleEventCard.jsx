@@ -1,5 +1,6 @@
 import { formatScheduleDateParts, numberValue } from "./calculations.js";
 import {
+  AtaIcon,
   LogisticsIcon,
   MoneyIcon,
   RiderIcon,
@@ -15,6 +16,7 @@ export default function ScheduleEventCard({
   canSeeFinance = false,
   actions = null,
   onOpen,
+  onOpenAta = null,
 }) {
   const t = useT();
   const dateParts = formatScheduleDateParts(row.date);
@@ -60,7 +62,11 @@ export default function ScheduleEventCard({
         {actions}
       </div>
 
-      <div className="schedule-event-card-links" role="group" aria-label={t("schedule.cardSections")}>
+      <div
+        className={`schedule-event-card-links${onOpenAta ? " has-ata" : ""}`}
+        role="group"
+        aria-label={t("schedule.cardSections")}
+      >
         <button
           type="button"
           className="schedule-event-card-link"
@@ -117,6 +123,21 @@ export default function ScheduleEventCard({
           <MoneyIcon />
           <span>{t("schedule.card.financeShort")}</span>
         </button>
+        {onOpenAta ? (
+          <button
+            type="button"
+            className="schedule-event-card-link schedule-event-card-ata"
+            aria-label={t("ata.open")}
+            title={t("ata.open")}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenAta();
+            }}
+          >
+            <AtaIcon />
+            <span>{t("ata.open")}</span>
+          </button>
+        ) : null}
       </div>
     </article>
   );
