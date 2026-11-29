@@ -12913,19 +12913,6 @@ body.tech-rider-is-dragging .tech-rider-drag-handle.is-draggable {
   width: auto;
 }
 
-.ata-home-link {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: var(--brand, var(--md-primary)) !important;
-  font-size: 0.92rem !important;
-  font-weight: 700 !important;
-  min-height: 0 !important;
-  padding: 0.35rem 0.15rem !important;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
 .ata-page {
   display: flex;
   flex: 1;

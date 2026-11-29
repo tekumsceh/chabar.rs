@@ -388,7 +388,6 @@ export default function SchedulePage({
         onDateSortChange={setDateSort}
         canManageBand={canManageBand}
         onManageBand={onManageBand}
-        onOpenAta={onOpenAta}
       />
 
       <FadeScroll
