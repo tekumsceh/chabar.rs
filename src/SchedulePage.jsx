@@ -67,6 +67,7 @@ export default function SchedulePage({
   onAdd,
   onUpdate,
   onRemove,
+  onViewerFeeChange,
   onRefreshSchedule,
   leaveEventSignal = 0,
   focusEventId = null,
@@ -369,6 +370,7 @@ export default function SchedulePage({
           profile={profile}
           onBack={closeEvent}
           onUpdate={onUpdate}
+          onViewerFeeChange={onViewerFeeChange}
           onRefreshSchedule={onRefreshSchedule}
           leaveSignal={leaveEventSignal}
           showToast={showToast}

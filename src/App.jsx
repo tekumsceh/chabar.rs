@@ -136,6 +136,7 @@ export default function App() {
   const scheduleCacheRef = useRef(readStoredScheduleCache());
   const scheduleRequestIdRef = useRef(0);
   const prefetchStartedRef = useRef(false);
+  const prefetchGenRef = useRef(0);
   const ratesWarmedRef = useRef(false);
 
   useEffect(() => {
@@ -444,6 +445,7 @@ export default function App() {
   }
 
   function invalidateScheduleCache(bandId) {
+    prefetchGenRef.current += 1;
     if (bandId) scheduleCacheRef.current.delete(bandId);
     scheduleCacheRef.current.delete(ALL_BANDS_ID);
     writeStoredScheduleCache(scheduleCacheRef.current);
@@ -467,7 +469,9 @@ export default function App() {
 
   async function prefetchAllSchedules() {
     if (!session?.access_token) return;
+    const gen = prefetchGenRef.current;
     const data = await api("/api/prefetch-schedules");
+    if (gen !== prefetchGenRef.current) return;
     rememberSchedule(ALL_BANDS_ID, data.events || []);
     for (const [bandId, list] of Object.entries(data.byBandId || {})) {
       rememberSchedule(bandId, list);
@@ -812,6 +816,13 @@ export default function App() {
       financeEventsRef.current = next;
       return next;
     });
+    let cacheChanged = false;
+    for (const [bandId, list] of scheduleCacheRef.current) {
+      if (!Array.isArray(list) || !list.some((event) => event.id === id)) continue;
+      scheduleCacheRef.current.set(bandId, list.map(patch));
+      cacheChanged = true;
+    }
+    if (cacheChanged) writeStoredScheduleCache(scheduleCacheRef.current);
   }
 
   function eventBandId(event) {
@@ -822,9 +833,13 @@ export default function App() {
 
   async function refreshScheduleAfterMutation(bandIds = []) {
     const targets = [...new Set(bandIds.filter(Boolean))];
-    for (const bandId of targets) invalidateScheduleCache(bandId);
+    if (targets.length) {
+      for (const bandId of targets) invalidateScheduleCache(bandId);
+    } else {
+      invalidateScheduleCache(activeBandId !== ALL_BANDS_ID ? activeBandId : "");
+    }
     try {
-      await loadScheduleAndFinance({ scheduleOnly: true });
+      await loadScheduleAndFinance({ scheduleOnly: true, force: true });
     } catch (refreshError) {
       log.warn("schedule refresh after save failed", refreshError);
     }
@@ -1206,7 +1221,8 @@ export default function App() {
           onAdd={addEvent}
           onUpdate={updateEventFields}
           onRemove={removeEvent}
-          onRefreshSchedule={() => loadScheduleAndFinance({ scheduleOnly: true })}
+          onViewerFeeChange={(eventId, priceEur) => updateEventLocal(eventId, "priceEur", priceEur)}
+          onRefreshSchedule={(bandId) => refreshScheduleAfterMutation([bandId])}
           leaveEventSignal={scheduleLeaveNonce}
           focusEventId={scheduleFocusEventId}
           onFocusEventConsumed={() => setScheduleFocusEventId(null)}

@@ -65,6 +65,7 @@ export default function EventPage({
   profile = null,
   onBack,
   onUpdate,
+  onViewerFeeChange,
   onRefreshSchedule,
   leaveSignal = 0,
   showToast,
@@ -777,13 +778,16 @@ export default function EventPage({
                       }
                     : current,
                 );
+                if (memberId === viewerUserId) onViewerFeeChange?.(event.id, priceEur);
               } else {
                 const data = await api(`/api/events/${event.id}/finance`, {
                   bandId: financeBandId,
                 });
                 setFinanceBundle(data);
+                const mine = data.members?.find((member) => member.id === viewerUserId);
+                if (mine) onViewerFeeChange?.(event.id, mine.priceEur);
               }
-              await onRefreshSchedule?.();
+              await onRefreshSchedule?.(financeBandId);
               bumpFinanceAudit();
             }}
             onDefaultChanged={async (memberId, defaultPriceEur) => {
@@ -815,7 +819,7 @@ export default function EventPage({
               );
             }}
             onChanged={async () => {
-              await onRefreshSchedule?.();
+              await onRefreshSchedule?.(financeBandId);
               bumpFinanceAudit();
             }}
           />
